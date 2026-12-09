@@ -12,7 +12,7 @@
       "label": "Explore",
       "feature": { "image": "g-jars", "title": "Deals", "href": "/deals/", "line": "25% off flowers" },
       "mega": [
-        { "group": "Deals", "links": [["/deals/", "Deals"], ["/rewards/", "Refer a friend"]] },
+        { "group": "Deals", "links": [["/deals/", "Deals"], ["/deals/#refer-a-friend", "Refer a friend"]] },
         { "group": "Categories", "links": [["/shop/flower/", "Flower"], ["/shop/pre-rolls/", "Pre-rolls"], ["/shop/vapes/", "Vapes"], ["/shop/concentrates/", "Concentrates"], ["/shop/medical/", "Medical"]] },
         { "group": "Brands", "links": [["/shop/#brand-high-90s", "High 90's"], ["/shop/#brand-thc-design", "THC Design"]] }
       ]
@@ -32,7 +32,7 @@
   "footer": {
     "columns": [
       { "title": "Quick links", "links": [["/", "Home"], ["/shop/", "Shop"], ["/deals/", "Deals"], ["/rewards/", "Rewards"], ["/blog/", "Blog"]] },
-      { "title": "More information", "links": [["/about-us/", "About"], ["/events/", "Events"], ["/contact/", "Contact"], ["/careers/", "Careers"], ["/careers/#application", "Application"], ["/faq/", "FAQ"], ["/rewards/", "Refer a friend (get $20)"], ["/rewards/#join", "My account"], ["/getting-a-medical-card/", "Getting a Medical Card"], ["/disclaimer/", "Disclaimer"], ["/site-map/", "Site map"]] },
+      { "title": "More information", "links": [["/about-us/", "About"], ["/events/", "Events"], ["/contact/", "Contact"], ["/careers/", "Careers"], ["/careers/#application", "Application"], ["/faq/", "FAQ"], ["/deals/#refer-a-friend", "Refer a friend (get $20)"], ["/rewards/#join", "My account"], ["/getting-a-medical-card/", "Getting a Medical Card"], ["/disclaimer/", "Disclaimer"], ["/site-map/", "Site map"]] },
       { "title": "Contact us", "contact": true }
     ],
     "legal": [["/terms-and-conditions/", "Terms & Conditions"], ["/privacy-policy/", "Privacy Policy"]]

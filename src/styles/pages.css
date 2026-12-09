@@ -118,7 +118,9 @@
 .p-address { display: flex; align-items: flex-start; gap: 14px; padding: 22px; }
 .p-address__title { margin-top: 2px; }
 .p-address__line { margin: 0; font-size: 1.05rem; }
-.p-address__note { margin: 8px 0 0; font-size: var(--fs-small); color: var(--bone-3); }
+.p-address + .p-address { margin-top: 16px; } /* the same step as the hours card above it */
+.p-address__tel { color: var(--bone); text-decoration: none; }
+.p-address__tel:hover { color: var(--sun-hot); text-decoration: underline; text-underline-offset: 4px; }
 .p-contact__form, .p-apply__form { padding: clamp(22px, 3vw, 38px); }
 .p-form__title { font-size: var(--fs-3); line-height: 1; margin: 0 0 18px; }
 .p-form__area { min-height: 140px; resize: vertical; font: inherit; }
@@ -284,6 +286,7 @@
   .p-hours__label { margin: 8px 0 4px; }
   .p-hours__value { font-size: 1.5rem; }
   .p-address { gap: 12px; padding: 16px; }
+  .p-address + .p-address { margin-top: 10px; }
   .p-contact__form, .p-apply__form { padding: 20px 16px; }
   .p-form__title { margin-bottom: 12px; }
 

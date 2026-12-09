@@ -47,13 +47,19 @@ All of it is in `src/content/menu.json`, which a live menu feed would replace. `
 
 ## What is in the pitch
 
-Home; Shop (the menu), five category pages and 36 product pages; Deals; Rewards (refer a friend, first-customer offer, deals sign-up);
-blog hub; medical card and California law pages (official sources linked); About, Contact (pick-up hours and the
-address), FAQ, Events, Careers; legal placeholders; site map; 404. 61 pages in all.
+Home; Shop (the menu), five category pages and 36 product pages; Deals (the menu's deals, plus the first-customer and
+refer-a-friend offers); Rewards (the sign-up: name, email and ZIP code); blog hub; medical card and California law pages
+(official sources linked); About, Contact (pick-up hours and the address), FAQ, Events, Careers; the privacy policy and
+two legal placeholders (Terms & Conditions, Disclaimer); site map; 404. 61 pages in all.
 
-Every form on the preview is a demo and sends nothing. The store's address, its city, pick-up hours, phone, licence
-number, offers and policy texts are to be confirmed with High Grade before launch: the address shown is the mockup's
-and is marked as such.
+Every page has a cookie bar. On a first visit it comes up after the 21+ question and asks for **Accept** or **Essential
+only**; **Cookie settings**, in the footer and in the privacy policy, brings it back. The site sets no cookies and runs no
+analytics today: the choice is kept in the browser so analytics, if added later, runs only after Accept.
+
+Every form on the preview is a demo and sends nothing. The business name, address and phone are the store's Google
+Business Profile's (2026-12-09; the home page's headline is that name). Pick-up hours (the profile lists none yet),
+the licence number, the offers, Terms & Conditions and the Disclaimer are to be confirmed with High Grade before launch.
+The privacy policy is written to the site as built and is for counsel to review.
 
 ## Build
 
@@ -64,6 +70,7 @@ node src/build.mjs            # -> dist/
 node tools/serve.mjs --root dist --port 8080 --not-found 404.html
 node tools/link-check.mjs --dir dist                        # every internal link and #anchor
 node tools/menu-check.mjs --base http://127.0.0.1:8080      # drives the menu in headless Chrome (Node 22+)
+node tools/v2-revisions-check.mjs --base http://127.0.0.1:8080  # the 2026-12-09 revisions, rendered checks too
 ```
 
 `src/content/site.json` holds every brand fact with the place in the mockup it came from; `src/content/menu.json` the

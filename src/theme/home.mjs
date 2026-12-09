@@ -59,11 +59,13 @@ export async function render(ctx) {
   const links = iaLinkList(ia);
   const iaHref = (label) => must((links.find(([, l]) => l === label) || [])[0], 'ia link "' + label + '"');
   const iaLabel = (h) => (links.find(([u]) => u === h) || [])[1];
-  // a top-level nav label ("Rewards"), not the first mega link that shares its href ("Refer a friend")
-  const navLabel = (h) => ((ia.nav || []).find((n) => n.href === h) || {}).label;
 
   const tag = must(site.tagline && site.tagline.lines, 'tagline lines');
   if (tag.length !== 3) throw new Error('home: tagline must have 3 lines');
+  // CLIENT, 2026-12-09: the H1 is the Google Business Profile's name, in three lines; the tagline is the kicker above it
+  const gbp = must(site.gbp, 'gbp');
+  const h1Lines = must(gbp.h1Lines, 'gbp.h1Lines');
+  if (h1Lines.length !== 3 || h1Lines.join(' ') !== gbp.name) throw new Error('home: gbp.h1Lines must be gbp.name in 3 lines');
   const hrs = must(site.hours, 'hours');
   const pick = must(hrs.pickup, 'pick-up hours');
   const cats = must(site.categories, 'categories');
@@ -72,7 +74,8 @@ export async function render(ctx) {
   const deals = must(site.deals, 'deals');
   const fc = must(site.firstCustomer, 'firstCustomer');
   const ref = must(site.referral, 'referral');
-  const ins = must(site.insider, 'insider');
+  const rs = must(site.rewardsSignup, 'rewardsSignup');
+  const refOffer = must(ref.offer, 'referral.offer');
   const dealsHref = iaHref('Deals');
   const shopCta = must(ia.cta, 'ia.cta');
   // High Grade is a storefront (owner, 2026-12-07): the second hero button leads where the utility bar's pick-up link
@@ -91,9 +94,10 @@ export async function render(ctx) {
     ? `<div class="band__bg h-hero__film">${poster}<video class="h-hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">${loop.phone ? `<source src="${escA(loop.phone)}" type="video/mp4" media="(max-width: 720px)">` : ''}${loop.webm ? `<source src="${escA(loop.webm)}" type="video/webm">` : ''}<source src="${escA(loop.mp4)}" type="video/mp4"></video></div>`
     : gimg('g-hero-bud', { cls: 'band__bg h-hero__bg', alt: '', eager: true, sizes: '100vw' });
   const promoSlides = [
-    { href: '/rewards/#first-customer', ico: 'user', k: fc.sub, t: fc.title },
+    // the first-customer and refer-a-friend offers are deals, on /deals/ (CLIENT, 2026-12-09)
+    { href: dealsHref + '#first-customer', ico: 'user', k: fc.sub, t: fc.title },
     { href: dealsHref, ico: 'tag', k: iaLabel(dealsHref) || 'Deals', t: [deals[0].big, deals[0].small, deals[0].what].filter(Boolean).join(' ') },
-    { href: '/rewards/', ico: 'gift', k: navLabel('/rewards/') || 'Rewards', t: ref.title },
+    { href: dealsHref + '#refer-a-friend', ico: 'gift', k: 'Refer a friend', t: refOffer },
   ];
   const promos = `<div class="h-promos glass glass--lit" data-rotator role="region" aria-roledescription="carousel" aria-label="Promotions">
 <div class="rotator__stage h-promos__stage">
@@ -106,8 +110,8 @@ ${promoSlides.map((s, i) => `<a class="h-promo" data-slide${linkAttrs(s.href)} a
 <div class="band__clip h-hero__clip" aria-hidden="true">${heroBg}<span class="h-hero__scrim"></span><span class="pool h-hero__pool"></span><span class="h-hero__beam"></span><span class="h-hero__vig"></span></div>
 <div class="wrap wrap--wide h-hero__inner">
 <div class="h-hero__copy">
-<p class="kicker h-hero__kicker" data-reveal>Cannabis dispensary</p>
-<h1 id="h-hero-h1" class="display h-hero__h1" data-reveal style="--i:1"><span class="h-hero__l1">${esc(tag[0])}</span> <span class="h-hero__l2">${esc(tag[1])}</span> <span class="h-hero__l3 accent">${esc(tag[2])}</span></h1>
+<p class="kicker h-hero__kicker" data-reveal>${tag.map((t, i) => `<span>${esc(t)}${i < tag.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>
+<h1 id="h-hero-h1" class="display h-hero__h1" data-reveal style="--i:1"><span class="h-hero__l1">${esc(h1Lines[0])}</span> <span class="h-hero__l2">${esc(h1Lines[1])}</span> <span class="h-hero__l3 accent">${esc(h1Lines[2])}</span></h1>
 <div class="btn-row h-hero__ctas" data-reveal style="--i:2"><a class="btn btn--sun"${linkAttrs(shopCta.href)}>${esc(shopCta.label)}${icon('arrow')}</a><a class="btn btn--glass"${linkAttrs(pickup.href)}>${icon('pin')}Store pick-up</a></div>
 <div class="h-hero__promos" data-reveal style="--i:3">${promos}</div>
 </div>
@@ -159,12 +163,9 @@ ${head('Brands', 'Brands on the <span class="accent">menu</span>', 'h-brands-h')
 </div>
 </section>`;
 
-  // ---------- 5. statement: the page's one "lights on" platinum band, the tagline in mega display type ----------
-  const statementHtml = `<section class="h-statement band band--sun" aria-label="${escA(tag.join(' '))}">
-<div class="wrap wrap--wide">
-<p class="display display--mega h-statement__t" data-reveal><span class="h-statement__a">${esc(tag[0])} ${esc(tag[1])}</span> <span class="h-statement__b outline">${esc(tag[2])}</span></p>
-</div>
-</section>`;
+  // 5 (the tagline as a platinum statement band) and 7 (the pre-rolls + vapes Spotlight band, with the leaf crossing
+  // into the deals) were taken out at the client's request, 2026-12-09: the tagline is the hero kicker now, and the
+  // Spotlight repeated the category cards. Sections keep their numbers, here and in home.css.
 
   // ---------- 6. FLOWERS menu row: the gold-flowers banner (its lettering is the heading), the two product cards, view all ----------
   const flower = cat('flower');
@@ -187,27 +188,6 @@ ${flowerProducts.map(pcard).join('\n')}
 </div>
 </section>`;
 
-  // ---------- 7. pre-rolls + vapes spotlights: category art under smoked glass, a screen-blended leaf crossing the seam ----------
-  const SPOT = [
-    { slug: 'pre-rolls', art: 'g-prerolls', line: 'Ground flower, pre-rolled in paper.' },
-    { slug: 'vapes', art: 'g-vape', line: 'Cannabis oil in a cartridge for a vape battery.' },
-  ];
-  const spotsHtml = `<section class="h-spots band band--lit" aria-label="${escA(SPOT.map((s) => cat(s.slug).label).join(' and '))}">
-<div class="band__clip" aria-hidden="true"><span class="h-spots__pool"></span></div>
-<div class="wrap wrap--wide h-spots__grid">
-${SPOT.map((s, i) => { const c = cat(s.slug); return `<article class="h-spot" aria-labelledby="h-spot-${c.slug}" data-reveal style="--i:${i}">
-<div class="h-spot__media">${gimg(s.art, { alt: '', sizes: '(max-width: 720px) 35vw, (min-width: 1024px) 46vw, 96vw' })}</div>
-<div class="h-spot__body glass glass--lit">
-<p class="kicker">Spotlight</p>
-<h2 id="h-spot-${c.slug}" class="display h-spot__h">${esc(c.plural)}</h2>
-<p class="h-spot__p">${esc(s.line)}</p>
-<a class="link-arrow"${linkAttrs('/shop/' + c.slug + '/')}>${esc(c.viewAll)}${icon('arrow')}</a>
-</div>
-</article>`; }).join('\n')}
-</div>
-</section>
-<div class="h-seam h-seam--leaf" aria-hidden="true"><span class="h-seam__art screen"><span class="h-seam__in" data-depth="0.15">${gimg('g-leaf-cut', { alt: '', sizes: '(max-width: 720px) 22vw, (min-width: 768px) 18vw, 30vw' })}</span></span></div>`;
-
   // ---------- 8. deals trio: site.json deals, big NATS numbers on platinum-tinted glass ----------
   const dealsHtml = `<section class="h-deals band band--beam" aria-labelledby="h-deals-h">
 <div class="band__clip" aria-hidden="true"><span class="h-deals__pool"></span></div>
@@ -217,26 +197,8 @@ ${SPOT.map((s, i) => { const c = cat(s.slug); return `<article class="h-spot" ar
 </div>
 </section>`;
 
-  // ---------- 9. rewards pair: refer a friend (rose glass) + first customer 25% off (sun glass), both demo forms ----------
-  const rewardsHtml = `<section class="h-rewards band band--rose" aria-labelledby="h-rewards-h">
-<div class="band__clip" aria-hidden="true">${photo(ctx, 'plants-night.webp', { alt: '', cls: 'band__bg h-rewards__ground', sizes: '100vw' })}<span class="band__veil h-rewards__veil"></span></div>
-<div class="wrap wrap--wide">
-${head('Offers', `<span class="accent--rose">${esc(navLabel('/rewards/') || 'Rewards')}</span>`, 'h-rewards-h')}
-<div class="h-rewards__grid">
-<article class="h-reward h-reward--ref glass glass--rose glass--lit" aria-labelledby="h-ref-h" data-reveal>
-<span class="h-reward__ico" aria-hidden="true">${icon('gift')}</span>
-<h3 id="h-ref-h" class="display h-reward__h">${ref.titleLines.map((l) => `<span class="h-reward__line">${esc(l)}</span>`).join(' ')}</h3>
-${demoForm({ id: 'h-referral-form', fields: ref.fields, button: ref.button, cls: 'h-reward__form' })}
-</article>
-<article class="h-reward h-reward--first glass glass--sun glass--lit" aria-labelledby="h-first-h" data-reveal style="--i:1">
-<span class="h-reward__ico" aria-hidden="true">${icon('user')}</span>
-<p class="kicker">${esc(fc.sub)}</p>
-<h3 id="h-first-h" class="display h-reward__h">${accentLast(fc.title.replace(/ off$/i, ''))} ${esc((fc.title.match(/ off$/i) || [''])[0].trim())}</h3>
-${demoForm({ id: 'h-first-customer-form', fields: fc.fields, button: fc.button, cls: 'h-reward__form' })}
-</article>
-</div>
-</div>
-</section>`;
+  // 9 (the Rewards pair: refer a friend + first customer 25% off, both with forms) moved to /deals/ as its "More offers"
+  // band at the client's request, 2026-12-09: both are deals, not rewards. Rewards is the sign-up in section 13.
 
   // (sections 10 and 11 of the first build - the mockup's area list and its "Top products" links - were taken out on
   // 2026-12-07: High Grade is a storefront, and every one of those labels named a service it does not offer.)
@@ -263,16 +225,17 @@ ${demoForm({ id: 'h-first-customer-form', fields: fc.fields, button: fc.button, 
 </div>
 </section>`;
 
-  // ---------- 13. insider sign-up: smoke in a beam behind a strong glass pane carrying the form ----------
+  // ---------- 13. rewards sign-up (CLIENT, 2026-12-09: rewards is a sign-up form): smoke in a beam behind a strong glass
+  // pane carrying the form ----------
   const insiderHtml = `<section class="h-insider band band--beam" aria-labelledby="h-insider-h">
 <div class="band__clip" aria-hidden="true">${gimg('g-smoke-beam', { alt: '', cls: 'band__bg h-insider__bg screen', sizes: '100vw' })}<span class="band__veil h-insider__veil"></span></div>
 <div class="wrap wrap--wide h-insider__inner">
-<div class="h-insider__copy" data-reveal><p class="kicker">Insider</p><h2 id="h-insider-h" class="display h-insider__h">${accentLast(ins.title)}</h2><p class="lede h-insider__p">${esc(ins.body)}</p></div>
-<div class="h-insider__pane glass glass--strong glass--lit" data-reveal style="--i:1">${demoForm({ id: 'h-insider-form', fields: ins.fields, button: ins.button, cls: 'h-insider__form' })}</div>
+<div class="h-insider__copy" data-reveal><p class="kicker">${esc(rs.kicker)}</p><h2 id="h-insider-h" class="display h-insider__h">${accentLast(rs.title)}</h2><p class="lede h-insider__p">${esc(rs.body)}</p></div>
+<div class="h-insider__pane glass glass--strong glass--lit" data-reveal style="--i:1">${demoForm({ id: 'h-join-form', fields: rs.fields, button: rs.button, cls: 'h-insider__form' })}</div>
 </div>
 </section>`;
 
-  const main = [heroHtml, hoursHtml, catsHtml, brandsHtml, statementHtml, flowersHtml, spotsHtml, dealsHtml, rewardsHtml, guidesHtml, insiderHtml].join('\n');
+  const main = [heroHtml, hoursHtml, catsHtml, brandsHtml, flowersHtml, dealsHtml, guidesHtml, insiderHtml].join('\n');
 
   const title = `${site.name} | ${tag[0]}: ${tag[1]}, ${tag[2]}`;
   const description = `${site.name}, ${tag[0].toLowerCase()}: ${tag[1].toLowerCase()} and ${tag[2].toLowerCase()}. ${pick.label} ${pick.value}. ${cats.map((c) => c.label).join(', ')}.`;

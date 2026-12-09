@@ -9,6 +9,7 @@
 // sit over a light pool. Classes: FOUNDATION's contract classes + this lane's p- prefix (src/styles/pages.css).
 import { page, crumbsHtml, icon } from './shell.mjs';
 import { esc, escA, attrs, linkAttrs, gimg, photo, stripTags, absUrl, demoForm, slugify } from './util.mjs';
+import { privacyProse } from './privacy.mjs';
 
 // ---------- shared facts (read, never retyped) ----------
 // High Grade is a storefront (owner, 2026-12-07): pick-up is the only way an order is collected, and no page here may
@@ -171,8 +172,8 @@ ${arrow(brandHref(ctx, b.name), 'Shop ' + b.name)}</div>
   }).join('')}</div>`;
   const deals = `<div class="p-deals">
 ${s.deals.map((d, i) => `<a class="p-deal glass glass--sun glass--lift"${linkAttrs(DEALS_PATH)} data-reveal style="--i:${i}"><span class="p-deal__big">${esc(d.big)}</span>${d.small ? `<span class="p-deal__small">${esc(d.small)}</span>` : ''}<span class="p-deal__what">${esc(d.what)}</span>${d.brandLine ? `<span class="chip p-deal__brand">${esc(d.brandLine)}</span>` : ''}</a>`).join('')}
-<a class="p-offer glass glass--sun glass--lift"${linkAttrs('/rewards/#first-customer')} data-reveal style="--i:3">${icon('tag', 'p-offer__ico')}<span class="p-offer__title">${esc(s.firstCustomer.title)}</span><span class="p-offer__sub">${esc(s.firstCustomer.sub)}</span></a>
-<a class="p-offer glass glass--rose glass--lift"${linkAttrs('/rewards/#join')} data-reveal style="--i:4">${icon('gift', 'p-offer__ico')}<span class="p-offer__title">${esc(s.referral.title)}</span><span class="p-offer__sub">Rewards</span></a>
+<a class="p-offer glass glass--sun glass--lift"${linkAttrs(DEALS_PATH + '#first-customer')} data-reveal style="--i:3">${icon('tag', 'p-offer__ico')}<span class="p-offer__title">${esc(s.firstCustomer.title)}</span><span class="p-offer__sub">${esc(s.firstCustomer.sub)}</span></a>
+<a class="p-offer glass glass--rose glass--lift"${linkAttrs(DEALS_PATH + '#refer-a-friend')} data-reveal style="--i:4">${icon('gift', 'p-offer__ico')}<span class="p-offer__title">${esc(s.referral.offer)}</span><span class="p-offer__sub">Refer a friend</span></a>
 </div>`;
   const main = `${h}
 ${band(`<div class="wrap">${secHead('about-glance', 'At a glance', `Pick-up <span class="accent">and the menu</span>`)}</div>${stats}`, { tone: 'sun', mod: 'p-band--glance', label: 'about-glance' })}
@@ -192,7 +193,7 @@ function contact(ctx) {
   const crumbs = [['/', 'Home'], [path, s.contact.heading]];
   const h = hero(ctx, {
     crumbs, kick: 'Contact', title: `${esc(s.contact.heading.split(' ')[0])} <span class="accent">${esc(s.contact.heading.split(' ').slice(1).join(' '))}</span>`,
-    lede: 'Pick-up hours, the address and a message form.',
+    lede: 'Pick-up hours, the address, the phone number and a message form.',
     ctas: [btn('#contact-form', 'Send a message'), btn('/faq/', 'FAQ', 'btn--glass')],
     bg: 'g-palms-night', mod: 'p-hero--contact',
   });
@@ -202,13 +203,14 @@ ${band(`<div class="wrap p-contact">
 <div class="p-contact__info">
 ${secHead('contact-hours', 'Hours', `Pick-up <span class="accent">hours</span>`)}
 <div class="p-hours">${hoursCards(ctx)}</div>
-<div class="p-address glass glass--strong glass--lit" data-reveal>${icon('pin', 'p-address__ico')}<div><h3 class="p-address__title">Address</h3><p class="p-address__line">${esc(s.contact.address.line)}</p><p class="p-address__note">Address shown as in the brand mockup, to be confirmed</p></div></div>
+<div class="p-address glass glass--strong glass--lit" data-reveal>${icon('pin', 'p-address__ico')}<div><h3 class="p-address__title">Address</h3><p class="p-address__line">${esc(s.contact.address.line)}</p></div></div>
+<div class="p-address p-address--phone glass glass--strong glass--lit" data-reveal style="--i:1">${icon('phone', 'p-address__ico')}<div><h3 class="p-address__title">Phone</h3><p class="p-address__line"><a class="p-address__tel"${linkAttrs('tel:' + s.contact.phone.tel)}>${esc(s.contact.phone.display)}</a></p></div></div>
 </div>
 <div class="p-contact__form glass glass--strong glass--lit" data-reveal style="--i:1"><h2 class="display p-form__title" id="contact-message">Send <span class="accent">a message</span></h2>${form}</div>
 </div>`, { tone: 'lit', mod: 'p-band--contact', label: 'contact-hours', clip: pool('p-pool--left') })}`;
   return out(ctx, {
     path, name: s.contact.heading, mod: 'contact', crumbs, main,
-    description: `Contact ${s.name}: ${s.hours.pickup.label.toLowerCase()} ${s.hours.pickup.value}, the address and a message form.`,
+    description: `Contact ${s.gbp.name}: ${s.contact.address.line}, ${s.contact.phone.display}. ${s.hours.pickup.label} ${s.hours.pickup.value}.`,
   });
 }
 
@@ -229,8 +231,8 @@ function faq(ctx) {
     ] },
     { id: 'menu', title: 'Menu & offers', items: [
       { q: "What's on the menu?", a: `<p>${list(s.categories.map((c) => a(catPath(c), c.label)))}.</p><p>Brands on the menu: ${list(s.brandsOnMenu.map((b) => a(brandHref(ctx, b.name), b.name)))}.</p><p>${a('/shop/', 'Browse the menu')}</p>` },
-      { q: 'Is there a first-customer offer?', a: `<p>${esc(ctx.ia.promo.text)}.</p><p>${a('/rewards/#first-customer', 'First-customer offer')}</p>` },
-      { q: 'Is there a referral offer?', a: `<p>${esc(s.referral.title)}.</p><p>${a('/rewards/#join', 'Refer a friend')}</p>` },
+      { q: 'Is there a first-customer offer?', a: `<p>${esc(ctx.ia.promo.text)}.</p><p>${a(DEALS_PATH + '#first-customer', 'First-customer offer')}</p>` },
+      { q: 'Is there a referral offer?', a: `<p>${esc(s.referral.title)}.</p><p>${a(DEALS_PATH + '#refer-a-friend', 'Refer a friend')}</p>` },
       { q: 'What deals are there?', a: `<p>${list(s.deals.map((d) => esc(dealWords(d))))}.</p><p>${a(DEALS_PATH, 'See all deals')}</p>` },
       { q: 'How do I get deals and updates?', a: `<p>${esc(s.insider.body)}</p><p>${a('/events/#insider', s.insider.title)}</p>` },
     ] },
@@ -449,10 +451,13 @@ ${band(`<div class="wrap p-cta glass glass--strong glass--lit" data-reveal><div>
   });
 }
 
-// ---------- legal placeholders ----------
+// ---------- legal pages: the privacy policy (privacy.mjs, CLIENT 2026-12-09); terms and disclaimer are still placeholders ----------
 const LEGAL = [
   { path: '/terms-and-conditions/', name: 'Terms & Conditions', what: 'terms and conditions' },
-  { path: '/privacy-policy/', name: 'Privacy Policy', what: 'privacy policy' },
+  {
+    path: '/privacy-policy/', name: 'Privacy Policy', what: 'privacy policy', prose: privacyProse,
+    description: (s) => `How ${s.gbp.name} handles information on this website: the forms, browser storage and cookies, your choices and your California privacy rights. Effective ${s.privacy.effective}.`,
+  },
   { path: '/disclaimer/', name: 'Disclaimer', what: 'disclaimer' },
 ];
 function legal(ctx, L) {
@@ -464,15 +469,16 @@ function legal(ctx, L) {
     bg: 'g-gold-dust', mod: 'p-hero--legal',
   });
   const others = LEGAL.filter((x) => x.path !== L.path);
+  const body = L.prose ? L.prose(ctx) : `<p>${esc(s.name)}'s ${esc(L.what)} will be published here before launch.</p>
+<p>Questions in the meantime? <a${linkAttrs('/contact/')}>Contact us</a>.</p>`;
   const main = `${h}
 ${band(`<div class="wrap wrap--narrow"><div class="prose p-legal glass glass--strong glass--lit" data-reveal>
-<p>${esc(s.name)}'s ${esc(L.what)} will be published here before launch.</p>
-<p>Questions in the meantime? <a${linkAttrs('/contact/')}>Contact us</a>.</p>
+${body}
 <p class="p-legal__more">${others.map((x) => arrow(x.path, x.name)).join(' ')}</p>
 </div></div>`, { tone: 'lit', mod: 'p-band--legal', clip: pool('p-pool--left') })}`;
   return out(ctx, {
     path: L.path, name: L.name, mod: 'legal', crumbs, main,
-    description: `${s.name}'s ${L.what} will be published here before launch.`,
+    description: L.description ? L.description(s) : `${s.name}'s ${L.what} will be published here before launch.`,
   });
 }
 

@@ -32,10 +32,21 @@
 
 .h-hero__inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(16px, 3vw, 56px); align-items: center; }
 .h-hero__copy { position: relative; z-index: 4; max-width: 780px; }
-.h-hero__kicker { margin-bottom: 14px; color: var(--bone); }
+/* the tagline as running text (not the .kicker flex row, whose items never wrap): it breaks between its phrases,
+   after a dot, never inside one */
+.h-hero__kicker { display: block; margin-bottom: 14px; color: var(--bone); }
+.h-hero__kicker > span { white-space: nowrap; }
 .h-hero .h-hero__h1 { margin: 0; font-size: clamp(3.1rem, 0.9rem + 7.2vw, 7.6rem); line-height: 0.84; text-shadow: 0 2px 28px rgba(0, 0, 0, 0.65); }
 .h-hero__h1 > span { display: block; }
 .h-hero__h1 .h-hero__l3 { margin-top: 0.14em; font-size: 0.52em; line-height: 1; letter-spacing: 0.03em; }
+/* CLIENT 2026-12-09, the approved option: the H1 shows three lines, HIGH GRADE / WEED DISPENSARY / BRENTWOOD. The middle
+   line is the longest, so it is set at 0.8 of the first and kept on one row; where the column is too narrow for that
+   (768-1023px) it shrinks to the column: 100cqi is the H1's width, and "WEED DISPENSARY" fills it at about 13.5cqi
+   (tools/v2-revisions-check.mjs measures three rows at 320-1920px). Without container units it wraps as before. */
+@supports (width: 1cqi) {
+  .h-hero .h-hero__h1 { container-type: inline-size; }
+  .h-hero__h1 .h-hero__l2 { font-size: min(0.8em, 13.2cqi); white-space: nowrap; }
+}
 .h-hero__ctas { margin-top: clamp(16px, 3vh, 30px); }
 .h-hero__promos { margin-top: clamp(14px, 2.4vh, 26px); max-width: 540px; }
 
@@ -93,13 +104,7 @@
 .h-brand:hover .h-brand__art, .h-brand:focus-visible .h-brand__art { translate: 0 -10px; }
 .h-brand__name { font-family: var(--font-display); font-size: var(--fs-2); line-height: 0.9; text-transform: uppercase; }
 
-/* ---------- 5. statement: the one platinum "lights on" band ---------- */
-.h-statement { padding-block: clamp(56px, 7vw, 110px); overflow-x: clip; }
-/* .display's own colour (bone) out-ranks components' `.band--sun :where(.display)`: set the ink here */
-.h-statement .h-statement__t { margin: 0; color: var(--sun-ink); }
-.h-statement__t > span { display: block; }
-.h-statement__b { margin-top: 0.06em; }
-.h-statement .outline { -webkit-text-stroke-width: 2px; }
+/* 5 (statement band) and 7 (Spotlight band + leaf seam) were taken out at the client's request, 2026-12-09 (home.mjs) */
 
 /* ---------- 6. FLOWERS menu row ---------- */
 .h-flowers__banner { overflow: hidden; margin-bottom: clamp(24px, 3.4vw, 44px); border-radius: var(--r-lg); box-shadow: var(--shadow-3); }
@@ -113,21 +118,6 @@
 .h-flowers__all .ico { width: 34px; height: 34px; color: var(--sun); transition: translate var(--t-med) var(--ease-out); }
 .h-flowers__all:hover .ico { translate: 6px 0; }
 
-/* ---------- 7. pre-rolls + vapes spotlights; the leaf crossing the seam into the deals band ---------- */
-.h-spots__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
-.h-spot { display: flex; flex-direction: column; }
-.h-spot__media { overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--r-lg); background-color: var(--ink-2); }
-.h-spot__media > img, .h-spot__media > .img-slot { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; transition: transform 1.4s var(--ease-out); }
-.h-spot:hover .h-spot__media > img { transform: scale(1.05); }
-.h-spot__body { margin: calc(-1 * clamp(56px, 7vw, 110px)) clamp(14px, 2vw, 28px) 0; padding: clamp(20px, 2.4vw, 32px); }
-.h-spot__body .kicker { margin-bottom: 12px; }
-.h-spot .h-spot__h { font-size: var(--fs-2); }
-.h-spot .h-spot__p { margin: 10px 0 16px; color: var(--bone-2); }
-/* the seam: no stacking context of its own, so the screen-blended leaf blends with both bands under it */
-.h-seam { position: relative; height: 0; pointer-events: none; }
-.h-seam__art { position: absolute; z-index: 5; right: clamp(8px, 6vw, 120px); top: calc(-1 * clamp(110px, 12vw, 200px)); width: clamp(120px, 15vw, 240px); }
-.h-seam__art img, .h-seam__art .img-slot { width: 100%; height: auto; }
-
 /* ---------- 8. deals trio ---------- */
 .h-deals__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
 .h-deals__item { display: flex; }
@@ -139,19 +129,7 @@
 .h-deal__go { position: absolute; right: 24px; bottom: 26px; width: 26px; height: 26px; color: var(--sun); transition: translate var(--t-med) var(--ease-out); }
 .h-deal:hover .h-deal__go, .h-deal:focus-visible .h-deal__go { translate: 5px 0; }
 
-/* ---------- 9. rewards pair over the night plants ---------- */
-.h-rewards__ground { filter: saturate(0.9) brightness(0.5) blur(1px); object-position: 50% 60%; }
-.h-rewards__veil { background-image: var(--vignette), linear-gradient(180deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.3) 45%, rgba(5, 5, 5, 0.85) 100%); }
-.h-rewards__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 36px); align-items: stretch; }
-.h-reward { display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 3vw, 44px); }
-.h-reward .kicker { margin-bottom: 0; }
-.h-reward__ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
-.h-reward__ico .ico { width: 24px; height: 24px; }
-.h-reward--ref .h-reward__ico { color: var(--rose); }
-.h-reward--first .h-reward__ico { color: var(--sun); }
-.h-reward .h-reward__h { font-size: clamp(2.2rem, 1.2rem + 2.6vw, 3.6rem); }
-.h-reward__line { display: block; }
-.h-reward__form { margin-top: auto; }
+/* 9 (the Rewards pair) moved to /deals/ as .s-offers (shop.css), 2026-12-09 */
 
 /* (sections 10 and 11 of the first build were taken out on 2026-12-07; the numbers below keep the first build's) */
 
@@ -207,13 +185,10 @@
   .h-brands__grid { grid-template-columns: 1fr; gap: 64px; margin-top: 56px; }
   .h-brand { min-height: 190px; padding-right: 44%; }
   .h-brand__art { width: 46%; top: -40px; }
-  .h-statement .outline { -webkit-text-stroke-width: 1.5px; }
   .h-flowers__row { grid-template-columns: 1fr; gap: 14px; }
   .h-flowers__all { flex-direction: row; align-items: center; justify-content: space-between; min-height: 72px; }
   .h-flowers__all-t { font-size: 2rem; }
-  .h-spots__grid { grid-template-columns: 1fr; gap: 28px; }
-  .h-seam__art { width: 104px; top: -84px; right: 10px; }
-  .h-deals__grid, .h-rewards__grid, .h-guides__grid { grid-template-columns: 1fr; }
+  .h-deals__grid, .h-guides__grid { grid-template-columns: 1fr; }
   .h-deal { min-height: 0; }
 }
 
@@ -222,13 +197,14 @@
    cards, smaller protrusions; opaque smoked panes instead of a live blur per card, except the hero promo strip over
    the film (the page's one frosted pane). ---------- */
 @media (max-width: 720px) {
-  .h-hours__panel, .h-cat, .h-brand, .h-spot__body, .h-deal, .h-reward, .h-guide, .h-insider__pane { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(16, 16, 16, 0.92); }
+  .h-hours__panel, .h-cat, .h-brand, .h-deal, .h-guide, .h-insider__pane { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(16, 16, 16, 0.92); }
   .h-hero .h-promos.glass { background-color: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
   .h-head { margin-bottom: 20px; }
   .h-deals__top, .h-guides__top { gap: 8px 20px; margin-bottom: 20px; }
 
   /* 1. hero: the phone frame framed like the phone video (fix.css 4), a shorter product stage */
   .h-hero { --h-protrude: 30px; padding-top: 16px; }
+  .h-hero__kicker { padding-right: 56px; } /* clear of the 44px round pause-motion button in the band's top-right corner (fix.css) */
   .h-hero__film > picture > img { object-position: 35% 50%; }
   .h-hero__stage { min-height: 150px; }
   .h-hero__prod--a { width: 44vw; }
@@ -252,9 +228,6 @@
   .h-brand__art { left: 20%; right: auto; top: -30px; width: 60%; }
   .h-brand__name { font-size: 1.5rem; }
 
-  /* 5. statement */
-  .h-statement { padding-block: 36px; }
-
   /* 6. flowers: the two product cards side by side, the add button on the photo's corner */
   .h-flowers__banner { margin-bottom: 14px; }
   .h-flowers__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -266,30 +239,12 @@
   .h-flowers .pcard__price { padding-top: 8px; padding-right: 0; font-size: 1.2rem; }
   .h-flowers .pcard__add { top: 8px; right: 8px; bottom: auto; width: 44px; height: 44px; }
 
-  /* 7. spotlights: photo beside the pane instead of above it */
-  .h-spots__grid { gap: 12px; }
-  .h-spot { flex-direction: row; align-items: stretch; }
-  .h-spot__media { flex: 0 0 38%; aspect-ratio: auto; border-radius: var(--r-lg) 0 0 var(--r-lg); }
-  .h-spot__media > img, .h-spot__media > .img-slot { object-position: 60% 50%; }
-  .h-spot__body { flex: 1; min-width: 0; margin: 0; padding: 16px; border-radius: 0 var(--r-lg) var(--r-lg) 0; }
-  .h-spot__body .kicker { margin-bottom: 6px; }
-  .h-spot .h-spot__h { font-size: 1.75rem; }
-  .h-spot .h-spot__p { margin: 6px 0; }
-  .h-seam__art { width: 84px; top: -64px; right: 8px; }
-
   /* 8. deals */
   .h-deals__grid { gap: 10px; }
   .h-deal { gap: 4px; padding: 16px 48px 16px 20px; }
   .h-deal__big { font-size: 2.9rem; }
   .h-deal__what { padding-top: 2px; padding-right: 0; }
   .h-deal__go { right: 18px; bottom: 18px; }
-
-  /* 9. rewards: the icon moves into the pane's corner */
-  .h-rewards__grid { gap: 12px; }
-  .h-reward { gap: 10px; padding: 20px 18px; }
-  .h-reward__ico { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; }
-  .h-reward .h-reward__h, .h-reward .kicker { padding-right: 52px; }
-  .h-reward .h-reward__h { font-size: 1.9rem; }
 
   /* 12. guides: thumbnail beside the text */
   .h-guides__grid { gap: 10px; }

@@ -21,6 +21,7 @@ const ICON = {
   menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>',
   close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  phone: '<path d="M21 16.4v3a2 2 0 0 1-2.2 2A19.6 19.6 0 0 1 2.6 5.2 2 2 0 0 1 4.6 3h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.6 10.7a16 16 0 0 0 4.7 4.7l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   bag: '<path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -156,9 +157,13 @@ function footerHtml(ctx) {
   const col = (c) => {
     if (c.links) return `<div class="footer__col"><h2 class="footer__h">${esc(c.title)}</h2>${linkList(c.links)}</div>`;
     if (c.contact) {
+      // the Google Business Profile's name, address and phone (CLIENT, 2026-12-09), then the pick-up hours
       return `<div class="footer__col footer__col--contact"><h2 class="footer__h">${esc(c.title)}</h2>
-<address class="footer__addr">${icon('pin')}<span>${esc(s.contact.address.line)}</span></address>
-<p class="footer__flag">Address shown as in the brand mockup, to be confirmed</p>
+<address class="footer__nap">
+<p class="footer__name">${esc(s.gbp.name)}</p>
+<p class="footer__addr">${icon('pin')}<span>${esc(s.contact.address.line)}</span></p>
+<p class="footer__addr footer__tel"><a${linkAttrs('tel:' + s.contact.phone.tel)}>${icon('phone')}<span>${esc(s.contact.phone.display)}</span></a></p>
+</address>
 <ul class="footer__hours">
 <li>${icon('bag')}<span>${esc(h.pickup.label)}</span><strong>${esc(h.pickup.value)}</strong></li>
 </ul></div>`;
@@ -183,7 +188,7 @@ ${f.columns.map(col).join('\n')}
 </div>
 <div class="footer__legal">
 <p class="footer__copy">&copy; 2026 ${esc(s.name)}. All Rights Reserved.</p>
-<ul class="footer__legal-links">${f.legal.map(([u, l]) => `<li><a${linkAttrs(u)}>${esc(l)}</a></li>`).join('')}</ul>
+<ul class="footer__legal-links">${f.legal.map(([u, l]) => `<li><a${linkAttrs(u)}>${esc(l)}</a></li>`).join('')}<li><a${linkAttrs('/privacy-policy/#cookies', { 'data-cookie-open': true })}>Cookie settings</a></li></ul>
 </div>
 </div>
 <div class="footer__mark" aria-hidden="true"><span class="footer__mark-word"></span></div>
@@ -202,6 +207,24 @@ ${logoImg('', 'age-gate__logo', '220px')}
 <p class="age-gate__no" data-age-msg hidden role="status">Sorry, this site is for adults 21 and older.</p>
 </div>
 </div>`;
+}
+
+// ---------- cookie bar, on every page (CLIENT, 2026-12-09). It ships hidden: site.js shows it until a choice is
+// stored (after the 21+ gate's "Yes" while the gate is open), applies the choice as <html data-consent> and a
+// document "hg-consent" event, and reopens it from the footer's "Cookie settings". The site loads no analytics today;
+// the choice is kept for when it does. ----------
+function cookieBarHtml(ctx) {
+  const key = ctx.site.cookieKey;
+  if (!key) throw new Error('shell: site.json cookieKey is missing');
+  return `<section class="cookie-bar" data-cookie-bar data-cookie-key="${escA(key)}" aria-labelledby="cookie-bar-h" hidden>
+<div class="cookie-bar__card glass glass--lit">
+<div class="cookie-bar__copy">
+<h2 class="kicker cookie-bar__h" id="cookie-bar-h">Cookies</h2>
+<p class="cookie-bar__text">This site keeps a few essential items in your browser, like your age check and your cart. With your consent, we may also use analytics cookies to improve the site. <a${linkAttrs('/privacy-policy/#cookies')}>Privacy Policy</a></p>
+</div>
+<div class="cookie-bar__actions"><button class="btn btn--sun" type="button" data-cookie-accept>Accept</button><button class="btn btn--ghost" type="button" data-cookie-essential>Essential only</button></div>
+</div>
+</section>`;
 }
 
 // ---------- cart (a panel from the right) and search (a panel from the top), on every page. menu.js opens them from the
@@ -268,6 +291,7 @@ ${ld}
 </head>
 <body${attrs({ class: bodyClass })}>
 <a class="skip" href="#main">Skip to main content</a>
+${cookieBarHtml(ctx)}
 <div class="site">
 ${utilityHtml(ctx)}
 ${headerHtml(ctx, path)}
